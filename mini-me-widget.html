@@ -1,0 +1,406 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mini-Me">
+<meta name="theme-color" content="#221b33">
+<title>Mini-Me</title>
+<style>
+:root{
+  --bg:#221b33;
+  --panel:#2f2547;
+  --panel-edge:#3c3060;
+  --gold:#f2b84b;
+  --cream:#f5efe0;
+  --office:#5fa8a3;
+  --office-dk:#3f7873;
+  --gym:#df6a5c;
+  --gym-dk:#a84439;
+  --home:#8fae6b;
+  --home-dk:#5f7d43;
+  --dim:#b6a9d6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(242,184,75,.05), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(95,168,163,.06), transparent 45%);
+  color:var(--cream);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:24px 20px calc(28px + env(safe-area-inset-bottom));
+  padding-top:calc(24px + env(safe-area-inset-top));
+  -webkit-user-select:none;
+  user-select:none;
+}
+.app{width:100%;max-width:920px;display:grid;grid-template-columns:1fr 300px;gap:20px}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  body{padding-left:16px;padding-right:16px;justify-content:stretch}
+  h1{font-size:23px}
+  .globe{height:280px}
+  .mini-btn{padding:9px 10px;font-size:12px}
+  .sim-btn{padding:11px;font-size:12px}
+}
+
+.eyebrow{
+  font:600 11px/1 ui-monospace,"SF Mono",Consolas,monospace;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin:0 0 6px;
+}
+h1{
+  font-size:26px;
+  letter-spacing:-.01em;
+  margin:0 0 20px;
+  font-weight:800;
+}
+
+/* ---- diorama ---- */
+.globe-wrap{
+  background:var(--panel);
+  border:1px solid var(--panel-edge);
+  border-radius:28px;
+  padding:22px;
+}
+.globe{
+  position:relative;
+  height:340px;
+  border-radius:20px;
+  overflow:hidden;
+  transition:background 700ms ease;
+  border:1px solid rgba(255,255,255,.06);
+}
+.globe.office{background:linear-gradient(180deg,#7fc4bf 0%,#5fa8a3 55%,#3f7873 100%)}
+.globe.gym{background:linear-gradient(180deg,#f0897c 0%,#df6a5c 55%,#a84439 100%)}
+.globe.home{background:linear-gradient(180deg,#b3cf8f 0%,#8fae6b 55%,#5f7d43 100%)}
+.globe.unknown{background:linear-gradient(180deg,#5a4d80 0%,#443868 55%,#332a52 100%)}
+
+.floor{
+  position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:rgba(0,0,0,.16);
+}
+
+/* office props */
+.desk{position:absolute;bottom:14%;left:50%;transform:translateX(-50%);width:170px;height:14px;background:#2c2340;border-radius:3px}
+.desk::before{content:"";position:absolute;left:8px;bottom:-40px;width:8px;height:40px;background:#2c2340}
+.desk::after{content:"";position:absolute;right:8px;bottom:-40px;width:8px;height:40px;background:#2c2340}
+.monitor{position:absolute;bottom:calc(14% + 14px);left:50%;transform:translateX(-70px);width:64px;height:44px;background:#241b38;border-radius:5px;border:3px solid #17122a}
+.monitor::after{content:"";position:absolute;inset:5px;background:#8fe3d8;border-radius:2px;opacity:.85}
+.plant-o{position:absolute;bottom:14%;left:calc(50% + 92px);width:20px;height:34px}
+.plant-o .pot{position:absolute;bottom:0;width:20px;height:14px;background:#a8562f;border-radius:2px}
+.plant-o .leaf{position:absolute;bottom:12px;left:2px;width:16px;height:26px;background:#4a8a3f;border-radius:60% 60% 10% 10%}
+
+/* gym props */
+.mirror{position:absolute;top:8%;left:12%;width:26%;height:60%;background:rgba(255,255,255,.14);border-radius:8px;border:3px solid rgba(255,255,255,.25)}
+.rack{position:absolute;bottom:14%;right:14%;width:50px;height:70px}
+.rack .bar{position:absolute;width:4px;height:70px;background:#2c2340;left:0}
+.rack .bar.r{left:46px}
+.rack .plate{position:absolute;left:-6px;width:16px;height:16px;background:#17122a;border-radius:50%}
+
+/* home props */
+.sofa{position:absolute;bottom:14%;left:12%;width:120px;height:44px;background:#3f5a2d;border-radius:10px 10px 4px 4px}
+.sofa::before{content:"";position:absolute;left:-8px;bottom:0;width:12px;height:30px;background:#3f5a2d;border-radius:6px}
+.sofa::after{content:"";position:absolute;right:-8px;bottom:0;width:12px;height:30px;background:#3f5a2d;border-radius:6px}
+.lamp{position:absolute;bottom:14%;right:16%;width:6px;height:70px;background:#2c2340}
+.lamp::before{content:"";position:absolute;top:-18px;left:-14px;width:34px;height:22px;background:#f6d98a;border-radius:6px 6px 40px 40px;opacity:.9}
+
+/* ---- mini me ---- */
+.person{
+  position:absolute;bottom:14%;left:50%;
+  width:34px;height:70px;
+  transform:translateX(-17px);
+}
+.head{position:absolute;top:0;left:7px;width:20px;height:20px;background:#e8b98a;border-radius:50%}
+.torso{position:absolute;top:19px;left:6px;width:22px;height:26px;background:var(--gold);border-radius:6px}
+.arm{position:absolute;top:21px;width:6px;height:20px;background:#e8b98a;border-radius:3px;transform-origin:top center}
+.arm.left{left:2px}
+.arm.right{right:2px}
+.leg{position:absolute;top:44px;width:8px;height:24px;background:#3a2d54;border-radius:3px}
+.leg.left{left:8px}
+.leg.right{right:8px}
+
+/* office pose: typing arms */
+.globe.office .arm.left{animation:type 900ms ease-in-out infinite}
+.globe.office .arm.right{animation:type 900ms ease-in-out infinite 450ms}
+@keyframes type{0%,100%{transform:rotate(24deg)}50%{transform:rotate(34deg)}}
+.globe.office .person{bottom:calc(14% + 4px);transform:translateX(-17px) scale(.92)}
+
+/* gym pose: curling arms */
+.globe.gym .arm.left,.globe.gym .arm.right{animation:curl 1000ms ease-in-out infinite}
+@keyframes curl{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-95deg)}}
+.globe.gym .torso{background:#f4d3a0}
+
+/* home pose: gentle idle + page flip */
+.globe.home .person{animation:sit 2600ms ease-in-out infinite}
+@keyframes sit{0%,100%{transform:translateX(-17px) translateY(0)}50%{transform:translateX(-17px) translateY(-2px)}}
+.globe.home .arm.left{transform:rotate(60deg)}
+.globe.home .arm.right{animation:flip 1800ms ease-in-out infinite;transform-origin:top center}
+@keyframes flip{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(-70deg)}}
+
+.globe.unknown .person{animation:float 2000ms ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateX(-17px) translateY(0)}50%{transform:translateX(-17px) translateY(-6px)}}
+
+.status-bar{
+  margin-top:16px;
+  display:flex;align-items:center;justify-content:space-between;
+  font:13px ui-monospace,"SF Mono",Consolas,monospace;
+  color:var(--dim);
+}
+.status-bar b{color:var(--cream);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;background:var(--gold)}
+
+/* ---- side panel ---- */
+.panel{background:var(--panel);border:1px solid var(--panel-edge);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;height:fit-content}
+.panel h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 2px;font-weight:600}
+.zone-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.zone-row .label{display:flex;align-items:center;gap:8px}
+.swatch{width:10px;height:10px;border-radius:3px}
+.swatch.office{background:var(--office)}
+.swatch.gym{background:var(--gym)}
+.swatch.home{background:var(--home)}
+.mini-btn{
+  font:600 11px ui-monospace,monospace;
+  background:transparent;border:1px solid var(--panel-edge);
+  color:var(--dim);padding:6px 8px;border-radius:8px;cursor:pointer;
+}
+.mini-btn:hover{border-color:var(--gold);color:var(--gold)}
+.saved{color:var(--home);font-size:11px}
+
+.divider{height:1px;background:var(--panel-edge);margin:2px 0}
+
+.sim-row{display:flex;gap:6px;flex-wrap:wrap}
+.sim-btn{
+  flex:1;min-width:70px;
+  font:600 11px ui-monospace,monospace;
+  padding:8px;border-radius:8px;border:1px solid var(--panel-edge);
+  background:#241b38;color:var(--cream);cursor:pointer;
+}
+.sim-btn.active{border-color:var(--gold);color:var(--gold)}
+.note{font-size:11px;color:var(--dim);line-height:1.5}
+.install-tip{
+  display:none;
+  background:#241b38;border:1px solid var(--panel-edge);border-radius:12px;
+  padding:10px 12px;font-size:12px;line-height:1.5;color:var(--cream);
+}
+.install-tip b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div>
+    <p class="eyebrow">Live status</p>
+    <h1>Mini-Me</h1>
+    <div class="globe-wrap">
+      <div class="globe unknown" id="globe">
+        <div class="floor"></div>
+        <div class="office-props" style="display:none">
+          <div class="desk"></div><div class="monitor"></div>
+          <div class="plant-o"><div class="leaf"></div><div class="pot"></div></div>
+        </div>
+        <div class="gym-props" style="display:none">
+          <div class="mirror"></div>
+          <div class="rack"><div class="bar"></div><div class="bar r"></div>
+            <div class="plate" style="bottom:0"></div><div class="plate" style="bottom:0;left:40px"></div>
+            <div class="plate" style="bottom:20px"></div><div class="plate" style="bottom:20px;left:40px"></div>
+          </div>
+        </div>
+        <div class="home-props" style="display:none">
+          <div class="sofa"></div><div class="lamp"></div>
+        </div>
+        <div class="person">
+          <div class="head"></div>
+          <div class="torso"></div>
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+        </div>
+      </div>
+      <div class="status-bar">
+        <span><span class="dot" id="dot"></span><b id="statusText">Locating…</b></span>
+        <span id="accuracyText">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="install-tip" id="installTip">
+      <b>Add to Home Screen:</b> tap the Share icon in Safari, then "Add to Home Screen" — it'll open full-screen like an app.
+    </div>
+    <div>
+      <h2>Saved zones</h2>
+      <div class="zone-row">
+        <span class="label"><span class="swatch office"></span>Office</span>
+        <button class="mini-btn" data-zone="office">set here</button>
+      </div>
+      <div class="zone-row">
+        <span class="label"><span class="swatch gym"></span>Gym</span>
+        <button class="mini-btn" data-zone="gym">set here</button>
+      </div>
+      <div class="zone-row">
+        <span class="label"><span class="swatch home"></span>Home</span>
+        <button class="mini-btn" data-zone="home">set here</button>
+      </div>
+      <p class="note" id="zoneNote">No zones saved yet — visit each place once and tap "set here".</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <h2>Preview scenes</h2>
+      <div class="sim-row">
+        <button class="sim-btn" data-sim="office">Office</button>
+        <button class="sim-btn" data-sim="gym">Gym</button>
+        <button class="sim-btn" data-sim="home">Home</button>
+        <button class="sim-btn" data-sim="live">Live GPS</button>
+      </div>
+      <p class="note">This preview is sandboxed, so real GPS may be blocked here — use these buttons to see each scene. On your own hosted page, "Live GPS" drives everything automatically.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const globe = document.getElementById('globe');
+const statusText = document.getElementById('statusText');
+const accuracyText = document.getElementById('accuracyText');
+const zoneNote = document.getElementById('zoneNote');
+const RADIUS_M = 150; // how close counts as "at" a zone
+
+let zones = {office:null, gym:null, home:null};
+let mode = 'live'; // 'live' or a forced scene name
+
+function haversine(a,b){
+  const R=6371000, toRad=d=>d*Math.PI/180;
+  const dLat=toRad(b.lat-a.lat), dLng=toRad(b.lng-a.lng);
+  const s=Math.sin(dLat/2)**2 + Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+
+async function loadZones(){
+  try{
+    const r = await window.storage.get('mini-me-zones');
+    if(r && r.value) zones = JSON.parse(r.value);
+  }catch(e){ /* nothing saved yet */ }
+  renderZoneNote();
+}
+async function saveZones(){
+  try{ await window.storage.set('mini-me-zones', JSON.stringify(zones)); }catch(e){}
+  renderZoneNote();
+}
+function renderZoneNote(){
+  const have = Object.entries(zones).filter(([k,v])=>v).map(([k])=>k);
+  zoneNote.textContent = have.length
+    ? `Saved: ${have.join(', ')}. Standing within ~${RADIUS_M}m switches the scene automatically.`
+    : 'No zones saved yet — visit each place once and tap "set here".';
+}
+
+function applyScene(name, label){
+  globe.classList.remove('office','gym','home','unknown');
+  globe.classList.add(name);
+  document.querySelectorAll('.office-props,.gym-props,.home-props').forEach(el=>el.style.display='none');
+  const map = {office:'.office-props', gym:'.gym-props', home:'.home-props'};
+  if(map[name]) document.querySelector(map[name]).style.display = 'block';
+  statusText.textContent = label;
+}
+
+function showUnknown(msg){
+  applyScene('unknown', msg || 'No zone matched');
+}
+
+function evaluatePosition(pos){
+  const here = {lat:pos.coords.latitude, lng:pos.coords.longitude};
+  accuracyText.textContent = `±${Math.round(pos.coords.accuracy)}m`;
+  let best=null, bestDist=Infinity;
+  for(const [name,coord] of Object.entries(zones)){
+    if(!coord) continue;
+    const d = haversine(here, coord);
+    if(d < bestDist){ bestDist=d; best=name; }
+  }
+  if(best && bestDist <= RADIUS_M){
+    const labels = {office:'At the office — working', gym:'At the gym — training', home:'At home — unwinding'};
+    applyScene(best, labels[best]);
+  } else {
+    showUnknown('Out and about');
+  }
+}
+
+let watchId = null;
+function startLiveWatch(){
+  if(!('geolocation' in navigator)){ showUnknown('Geolocation unavailable'); return; }
+  if(watchId!==null) navigator.geolocation.clearWatch(watchId);
+  watchId = navigator.geolocation.watchPosition(
+    evaluatePosition,
+    (err)=> showUnknown('Location blocked — allow access to enable'),
+    {enableHighAccuracy:true, maximumAge:10000, timeout:8000}
+  );
+}
+
+function getCurrentPositionOnce(){
+  return new Promise((resolve,reject)=>{
+    if(!('geolocation' in navigator)) return reject('unsupported');
+    navigator.geolocation.getCurrentPosition(
+      pos=>resolve({lat:pos.coords.latitude,lng:pos.coords.longitude}),
+      err=>reject(err),
+      {enableHighAccuracy:true,timeout:8000}
+    );
+  });
+}
+
+document.querySelectorAll('.mini-btn').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const zone = btn.dataset.zone;
+    btn.textContent = 'locating…';
+    try{
+      const coord = await getCurrentPositionOnce();
+      zones[zone] = coord;
+      await saveZones();
+      btn.textContent = 'saved ✓';
+    }catch(e){
+      btn.textContent = 'blocked';
+    }
+    setTimeout(()=> btn.textContent='set here', 1600);
+  });
+});
+
+document.querySelectorAll('.sim-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.sim-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const sim = btn.dataset.sim;
+    if(sim === 'live'){
+      mode = 'live';
+      startLiveWatch();
+    } else {
+      mode = sim;
+      if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; }
+      const labels = {office:'At the office — working', gym:'At the gym — training', home:'At home — unwinding'};
+      applyScene(sim, labels[sim]);
+      accuracyText.textContent = 'preview';
+    }
+  });
+});
+
+(async function init(){
+  await loadZones();
+  document.querySelector('[data-sim="office"]').click();
+
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true;
+  if(isIOS && !isStandalone){
+    document.getElementById('installTip').style.display = 'block';
+  }
+})();
+</script>
+</body>
+</html>
